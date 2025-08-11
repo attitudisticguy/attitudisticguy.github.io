@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dr Khan Opticals - Cart Summary</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; }
+    header, footer { background-color: #333; color: white; text-align: center; padding: 10px 0; }
+    nav { margin: 10px 0; }
+    nav a { color: white; margin: 0 15px; text-decoration: none; }
+    .cart { padding: 20px; max-width: 800px; margin: 0 auto; }
+    .cart-item { border: 1px solid #ddd; padding: 10px; margin-bottom: 10px; position: relative; }
+    .cart-total { font-weight: bold; margin-top: 20px; }
+    button { background-color: #4CAF50; color: white; padding: 2px 5px; border: none; cursor: pointer; margin-right: 5px; }
+    button:hover { background-color: #45a049; }
+    .remove-btn { background-color: #f44336; padding: 2px 5px; font-size: 12px; }
+    .reset-cart { background-color: #f44336; margin-top: 10px; }
+    .action-buttons { position: absolute; right: 10px; top: 5px; }
+    .action-buttons button { display: block; margin-bottom: 5px; } /* Stack buttons vertically with spacing */
+    footer a { color: white; margin: 0 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Dr Khan Opticals</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="services.html">Services</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <section class="cart">
+    <h2>Your Cart</h2>
+    <div id="cart-items">
+      <!-- Cart items will be populated by JavaScript -->
+    </div>
+    <div class="cart-total" id="cart-total">Total: ₹0</div>
+    <button id="proceed-payment" onclick="proceedToPayment()">Proceed to Payment</button>
+    <a href="index.html"><button>Continue Shopping</button></a>
+    <button class="reset-cart" onclick="resetCart()">Reset Cart</button>
+  </section>
+
+  <footer>
+    <p>© 2025 Dr Khan Opticals. All rights reserved.</p>
+    <a href="https://wa.me/7500503534">WhatsApp Us</a> | <a href="index.html#shop">Shop Now</a>
+  </footer>
+  <script>
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+    function displayCart() {
+      const cartItemsDiv = document.getElementById('cart-items');
+      cartItemsDiv.innerHTML = '';
+
+      if (cart.length === 0) {
+        cartItemsDiv.innerHTML = '<p>Your cart is empty.</p>';
+        document.getElementById('cart-total').textContent = 'Total: ₹0';
+        return;
+      }
+
+      let total = 0;
+      cart.forEach((item, index) => {
+        if (item.quantity > 0) {
+          const itemPrice = item.price * item.quantity;
+          total += itemPrice;
+          const itemDiv = document.createElement('div');
+          itemDiv.className = 'cart-item';
+          itemDiv.innerHTML = `
+            <h3>${item.name}</h3>
+            <p>Quantity: ${item.quantity}</p>
+            <p>Price: ₹${itemPrice.toLocaleString('en-IN')}</p>
+            <div class="action-buttons">
+              <button onclick="addToCartItem(${index})">Add</button>
+              <button class="remove-btn" onclick="removeFromCart(${index})">Remove 1</button>
+            </div>
+          `;
+          cartItemsDiv.appendChild(itemDiv);
+        }
+      });
+
+      document.getElementById('cart-total').textContent = `Total: ₹${total.toLocaleString('en-IN')}`;
+      localStorage.setItem('cart', JSON.stringify(cart));
+    }
+
+    function addToCartItem(index) {
+      cart[index].quantity += 1;
+      displayCart();
+    }
+
+    function removeFromCart(index) {
+      if (cart[index].quantity > 1) {
+        cart[index].quantity -= 1;
+      } else {
+        cart.splice(index, 1);
+      }
+      displayCart();
+    }
+
+    function proceedToPayment() {
+      if (cart.length === 0) {
+        alert('Your cart is empty. Add items before proceeding.');
+        return;
+      }
+      alert('Payment integration is in progress. Please use test mode for now.');
+    }
+
+    function resetCart() {
+      cart = [];
+      localStorage.setItem('cart', JSON.stringify(cart));
+      displayCart();
+      alert('Cart has been reset.');
+    }
+
+    window.onload = () => {
+      displayCart();
+      console.log('Cart page loaded at', new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }));
+    };
+  </script>
+</body>
+</html>
